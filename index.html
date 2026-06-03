@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Glosario · Gestión de Intangibles</title>
+
+<!-- Google Fonts: Inter (tipografía solicitada) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+  /* =========================================================
+     Variables de diseño – paleta azul cohesiva
+     ========================================================= */
+  :root {
+    --bg-deep: #06101d;
+    --bg-base: #0d1b2a;
+    --bg-soft: #132438;
+
+    --key-inactive: #14263d;      /* tecla sin términos */
+    --key-active-bg: #1e3a5f;     /* tecla con términos */
+    --key-hover: #2e6da4;
+    --key-selected: #4a90c2;
+
+    --border-soft: rgba(100, 181, 246, 0.18);
+    --border-bright: rgba(100, 181, 246, 0.55);
+    --glow: rgba(74, 144, 194, 0.55);
+
+    --text-white: #ffffff;
+    --text-light: #cfe3f7;
+    --text-muted: #7a95b3;
+    --text-accent: #64b5f6;
+    --text-disabled: #3a5068;
+
+    --shadow-key: 0 4px 0 #081422, 0 6px 14px rgba(0, 0, 0, 0.45);
+    --shadow-key-active: 0 1px 0 #081422, 0 2px 6px rgba(0, 0, 0, 0.5);
+
+    --radius-key: 10px;
+    --radius-card: 12px;
+
+    --ease: cubic-bezier(.2, .7, .2, 1);
+  }
+
+  /* =========================================================
+     Reset y base
+     ========================================================= */
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+  }
+
+  body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background:
+      radial-gradient(1200px 700px at 20% -10%, rgba(46, 109, 164, 0.18), transparent 60%),
+      radial-gradient(1000px 600px at 100% 100%, rgba(30, 58, 95, 0.25), transparent 65%),
+      linear-gradient(180deg, var(--bg-deep) 0%, var(--bg-base) 100%);
+    color: var(--text-light);
+    min-height: 100vh;
+    padding: 48px 24px 80px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    letter-spacing: 0.01em;
+  }
+
+  /* =========================================================
+     Encabezado
+     ========================================================= */
+  header {
+    text-align: center;
+    max-width: 760px;
+    margin-bottom: 48px;
+    animation: fadeDown 0.7s var(--ease) both;
+  }
+
+  header .eyebrow {
+    display: inline-block;
+    font-size: 11px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--text-accent);
+    padding: 6px 14px;
+    border: 1px solid var(--border-soft);
+    border-radius: 999px;
+    margin-bottom: 20px;
+  }
+
+  header h1 {
+    font-size: clamp(28px, 4.5vw, 44px);
+    font-weight: 700;
+    color: var(--text-white);
+    margin: 0 0 12px;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+
+  header h1 .dot {
+    color: var(--text-accent);
+    font-weight: 300;
+    margin: 0 10px;
+  }
+
+  header p {
+    font-size: clamp(14px, 1.6vw, 16px);
+    color: var(--text-muted);
+    margin: 0;
+    font-weight: 400;
+  }
+
+  header p.author {
+    margin-top: 18px;
+    font-size: 13px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--text-accent);
+    font-weight: 500;
+    position: relative;
+    display: inline-block;
+    padding-top: 14px;
+  }
+
+  header p.author::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 32px;
+    height: 1px;
+    background: var(--border-bright);
+  }
+
+  /* =========================================================
+     Teclado
+     ========================================================= */
+  .keyboard {
+    background: linear-gradient(180deg, #0f2135 0%, #0a1728 100%);
+    border: 1px solid var(--border-soft);
+    border-radius: 20px;
+    padding: 22px 22px 26px;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.03),
+      0 20px 60px rgba(0, 0, 0, 0.55);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 100%;
+    overflow-x: auto;
+    animation: fadeUp 0.8s var(--ease) 0.1s both;
+  }
+
+  .keyboard-row {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+  }
+
+  /* Desplazamiento escalonado (real de un QWERTY) */
+  .row-2 { padding-left: 28px; }
+  .row-3 { padding-left: 60px; }
+
+  /* =========================================================
+     Teclas
+     ========================================================= */
+  .key {
+    position: relative;
+    width: 60px;
+    height: 60px;
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-key);
+    background: var(--key-inactive);
+    color: var(--text-disabled);
+    font-family: 'Inter', sans-serif;
+    font-size: 20px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--shadow-key);
+    transition:
+      transform 0.12s var(--ease),
+      box-shadow 0.12s var(--ease),
+      background 0.3s var(--ease),
+      color 0.3s var(--ease),
+      border-color 0.3s var(--ease);
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* Teclas que tienen términos: más iluminadas */
+  .key.has-terms {
+    background: var(--key-active-bg);
+    color: var(--text-white);
+    border-color: var(--border-bright);
+  }
+
+  .key.has-terms::after {
+    /* pequeño indicador luminoso en la esquina inferior */
+    content: '';
+    position: absolute;
+    bottom: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 14px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--text-accent);
+    opacity: 0.75;
+    transition: opacity 0.3s var(--ease), background 0.3s var(--ease);
+  }
+
+  .key:hover {
+    background: var(--key-hover);
+    color: var(--text-white);
+    transform: translateY(-1px);
+  }
+
+  .key:hover::after { opacity: 1; }
+
+  /* Al hacer clic: efecto de hundido */
+  .key:active,
+  .key.pressed {
+    transform: translateY(3px);
+    box-shadow: var(--shadow-key-active);
+  }
+
+  /* Tecla seleccionada actualmente */
+  .key.selected {
+    background: var(--key-selected);
+    color: var(--text-white);
+    border-color: #7ec6ef;
+    box-shadow:
+      0 0 0 2px rgba(126, 198, 239, 0.35),
+      0 4px 0 #081422,
+      0 6px 18px var(--glow);
+  }
+
+  .key.selected::after {
+    background: #ffffff;
+    opacity: 1;
+    width: 18px;
+  }
+
+  /* =========================================================
+     Panel de resultados
+     ========================================================= */
+  .results {
+    width: 100%;
+    max-width: 820px;
+    margin-top: 40px;
+    min-height: 40px;
+  }
+
+  .results-header {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    margin-bottom: 20px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border-soft);
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.4s var(--ease), transform 0.4s var(--ease);
+  }
+
+  .results-header.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .results-letter {
+    font-size: 56px;
+    font-weight: 800;
+    color: var(--text-accent);
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+
+  .results-meta {
+    color: var(--text-muted);
+    font-size: 13px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .results-meta strong {
+    color: var(--text-light);
+    font-weight: 600;
+  }
+
+  /* Mensaje "no hay términos" */
+  .no-terms {
+    font-style: italic;
+    color: var(--text-accent);
+    font-size: 16px;
+    text-align: center;
+    padding: 40px 20px;
+    background: rgba(30, 58, 95, 0.25);
+    border: 1px dashed var(--border-soft);
+    border-radius: var(--radius-card);
+    animation: fadeIn 0.4s var(--ease);
+  }
+
+  /* =========================================================
+     Tarjetas (accordion)
+     ========================================================= */
+  .term-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .term-card {
+    background: var(--bg-soft);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-card);
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(10px);
+    animation: fadeUp 0.45s var(--ease) forwards;
+    transition: border-color 0.3s var(--ease), background 0.3s var(--ease);
+  }
+
+  .term-card:hover {
+    border-color: var(--border-bright);
+  }
+
+  .term-card.open {
+    border-color: var(--border-bright);
+    background: #152a43;
+  }
+
+  .term-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 20px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .term-name {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--text-white);
+    letter-spacing: -0.005em;
+  }
+
+  .term-toggle {
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    border: 1px solid var(--border-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-accent);
+    transition: transform 0.3s var(--ease), background 0.3s var(--ease);
+    font-size: 14px;
+    line-height: 1;
+  }
+
+  .term-card.open .term-toggle {
+    transform: rotate(45deg);
+    background: rgba(100, 181, 246, 0.15);
+  }
+
+  .term-body {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.35s var(--ease);
+  }
+
+  .term-body-inner {
+    padding: 0 20px 18px;
+    color: var(--text-light);
+    font-size: 14.5px;
+    line-height: 1.65;
+    font-weight: 400;
+    border-top: 1px solid rgba(100, 181, 246, 0.12);
+    padding-top: 16px;
+  }
+
+  /* =========================================================
+     Animaciones
+     ========================================================= */
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+  /* =========================================================
+     Responsive
+     ========================================================= */
+  @media (max-width: 720px) {
+    body { padding: 32px 12px 60px; }
+    header { margin-bottom: 32px; }
+
+    .keyboard { padding: 14px; border-radius: 16px; }
+    .keyboard-row { gap: 6px; }
+    .row-2 { padding-left: 18px; }
+    .row-3 { padding-left: 36px; }
+
+    .key {
+      width: 44px;
+      height: 48px;
+      font-size: 16px;
+      border-radius: 8px;
+    }
+    .key.has-terms::after { width: 10px; bottom: 4px; }
+
+    .results-letter { font-size: 40px; }
+    .results-meta { font-size: 11px; }
+  }
+
+  @media (max-width: 420px) {
+    .key { width: 34px; height: 40px; font-size: 13px; }
+    .keyboard-row { gap: 4px; }
+    .row-2 { padding-left: 12px; }
+    .row-3 { padding-left: 24px; }
+  }
+
+  /* Enfoque accesible por teclado */
+  .key:focus-visible {
+    outline: 2px solid var(--text-accent);
+    outline-offset: 3px;
+  }
+
+  .term-header:focus-visible {
+    outline: 2px solid var(--text-accent);
+    outline-offset: -2px;
+    border-radius: var(--radius-card);
+  }
+</style>
+</head>
+<body>
+
+  <!-- ======================= Header ======================= -->
+  <header>
+    <span class="eyebrow">Comunicación Corporativa</span>
+    <h1>Glosario <span class="dot">·</span> Gestión de Intangibles</h1>
+    <p>Haz clic en una letra para explorar los términos</p>
+    <p class="author">Maria José Dangond</p>
+  </header>
+
+  <!-- ======================= Keyboard ====================== -->
+  <!-- El teclado se genera dinámicamente en JS a partir del layout QWERTY -->
+  <div class="keyboard" id="keyboard" role="group" aria-label="Teclado QWERTY del glosario"></div>
+
+  <!-- ======================= Results ======================= -->
+  <section class="results" id="results" aria-live="polite">
+    <div class="results-header" id="resultsHeader">
+      <span class="results-letter" id="resultsLetter"></span>
+      <span class="results-meta" id="resultsMeta"></span>
+    </div>
+    <div id="resultsBody"></div>
+  </section>
+
+<script>
+/* =========================================================
+   Datos del glosario
+   Estructura: letra -> array de objetos { term, definition }
+   ========================================================= */
+const glossary = {
+  'A': [
+    { term: 'Adoptantes Iniciales', definition: 'Primeros consumidores en adoptar un nuevo producto o tecnología; influyen en su difusión masiva al ser referentes para otros segmentos del mercado. Suelen ser entusiastas dispuestos a asumir el riesgo de probar algo sin historial comprobado, y su aval acelera la adopción de quienes vienen después. Ejemplo: quienes compraron el primer iPhone en 2007 o se unieron a ChatGPT en sus primeros meses en 2022 validaron productos desconocidos y ayudaron a convertirlos en fenómenos masivos.' },
+    { term: 'Adq (Adquisición)', definition: 'Abreviatura de "adquisición" utilizada en marketing para referirse a las acciones, costos o métricas relacionadas con la captación de nuevos clientes. Suele asociarse al CAC (Costo de Adquisición de Cliente), que indica cuánto invierte la empresa para conseguir cada cliente nuevo y es clave para evaluar la sostenibilidad del crecimiento. Ejemplo: si una marca invierte $1.000.000 en una campaña digital y consigue 500 clientes nuevos, su costo de adq es de $2.000 por cliente.' },
+    { term: 'Alcance en media', definition: 'Número total de personas u hogares expuestos a un mensaje publicitario a través de diferentes medios de comunicación. Se mide tanto en canales tradicionales (TV, radio, prensa) como digitales (redes sociales, display, streaming) y es uno de los indicadores más usados para planificar campañas junto con la frecuencia. Ejemplo: una campaña con alcance de 2 millones en televisión significa que esa cantidad de personas vio al menos una vez el anuncio durante su pauta.' },
+    { term: 'Alcance geográfico', definition: 'Extensión territorial en la que una marca, producto o campaña tiene presencia y llega efectivamente a su público objetivo. Puede ser local, regional, nacional, multinacional o global, y suele estar ligado a la estrategia de distribución y a la capacidad operativa de la empresa. Ejemplo: Coca-Cola tiene alcance global con presencia en más de 200 países, mientras que una panadería de barrio tiene un alcance estrictamente local de pocas cuadras.' },
+    { term: 'Auditación de IA', definition: 'Proceso de revisión sistemática de sistemas de inteligencia artificial para verificar su transparencia, equidad, ausencia de sesgos, cumplimiento ético y alineación con los valores y regulaciones aplicables. Es un componente cada vez más relevante de la gestión de intangibles, porque la confianza en los algoritmos impacta directamente la reputación. Ejemplo: una empresa que usa IA para selección de personal debe auditar sus modelos para asegurarse de que no discriminan por género, edad o etnia.' },
+    { term: 'Autogestión', definition: 'Capacidad de personas o equipos para administrar sus propias tareas, decisiones y resultados con autonomía, sin necesidad de supervisión constante. Es un activo intangible cultural altamente valorado en organizaciones modernas, porque libera a los líderes para tareas estratégicas y empodera al colaborador. Ejemplo: empresas como Spotify o Buurtzorg organizan sus equipos en squads autogestionados, donde cada grupo define sus prioridades, métricas y forma de trabajo.' },
+    { term: 'Automation Marketing', definition: 'Uso de tecnología y software para automatizar tareas repetitivas de marketing, como envío de correos, segmentación de audiencias, scoring de leads o personalización de contenido. Permite escalar la operación y entregar comunicaciones más pertinentes con menos esfuerzo manual. Ejemplo: una herramienta como HubSpot o Marketo puede enviar automáticamente una serie de correos cuando un usuario descarga un ebook, adaptando los mensajes según su comportamiento posterior.' },
+    { term: 'Awareness (Reconocimiento de marca)', definition: 'Nivel de conocimiento y familiaridad que el público tiene con una marca. Es un activo intangible clave porque constituye la base sobre la cual se construyen la reputación, la preferencia y la intención de compra. Suele medirse en dos niveles: espontáneo (la marca aparece sin ayuda al mencionar la categoría) y asistido (se reconoce al mostrar el nombre). Ejemplo: si al preguntar por gaseosas la gente menciona Coca-Cola sin ninguna pista, la marca tiene un awareness espontáneo muy alto.' }
+  ],
+  'B': [
+    { term: 'B2B (Business to Business)', definition: 'Modelo comercial en el que las transacciones se realizan entre empresas, sin involucrar directamente al consumidor final. Los ciclos de venta suelen ser más largos, racionales y basados en relaciones de confianza, contratos formales y decisiones colectivas dentro de la organización compradora. Ejemplo: Salesforce vendiendo software CRM a una aerolínea, o un fabricante de acero suministrando materia prima a una empresa constructora.' },
+    { term: 'B2C (Business to Consumer)', definition: 'Modelo comercial en el que una empresa vende productos o servicios directamente al consumidor final. Las decisiones de compra tienden a ser más rápidas y emocionales que en B2B, con mayor peso de la marca, la experiencia y la comunicación masiva. Ejemplo: Nike vendiendo tenis a través de su tienda online, o Netflix ofreciendo suscripciones de streaming directamente a usuarios individuales.' },
+    { term: 'Brand Equity', definition: 'Valor intangible que una marca acumula en la mente del consumidor gracias a su reputación, reconocimiento, lealtad y asociaciones positivas. Permite cobrar precios más altos, recuperarse con mayor rapidez ante crisis y lanzar extensiones con mejores probabilidades de éxito. Ejemplo: Apple puede vender un teléfono a precios notoriamente superiores a los de competidores con especificaciones similares gracias al brand equity que ha construido durante décadas.' },
+    { term: 'Branding', definition: 'Proceso estratégico de construcción, gestión y posicionamiento de una marca mediante la definición de su identidad, propósito, valores y experiencia, con el fin de generar valor intangible y diferenciación. Integra decisiones visuales (logo, paleta, tipografía), verbales (nombre, tono, narrativa) y experienciales (servicio, empaque, atención al cliente). Ejemplo: el rebranding de Airbnb en 2014 con el símbolo "Bélo" buscó posicionar a la marca más allá del hospedaje, como una comunidad global de pertenencia.' }
+  ],
+  'C': [
+    { term: 'Call to Action (CTA)', definition: 'Elemento de comunicación diseñado para motivar al público a realizar una acción específica, como comprar, registrarse o interactuar. Es clave en la conversión dentro del proceso de relación con el cliente, y su efectividad depende de la claridad del mensaje, la ubicación visual y el valor que promete al usuario. Ejemplos típicos: "Compra ahora", "Descarga gratis", "Suscríbete" o "Agenda una demo".' },
+    { term: 'Campaña Branding', definition: 'Campaña publicitaria cuyo objetivo principal es construir o fortalecer la marca a largo plazo, en contraste con las campañas promocionales orientadas a venta inmediata. Se centra en transmitir valores, propósito y emociones, y su retorno se mide en activos intangibles como awareness, preferencia y reputación. Ejemplo: la campaña "Just Do It" de Nike no busca vender un producto específico, sino consolidar el vínculo emocional de la marca con el espíritu de superación y esfuerzo.' },
+    { term: 'Campaña publicitaria', definition: 'Conjunto coordinado y planificado de acciones de comunicación con un objetivo, mensaje y periodo definidos. Integra creatividad, medios, presupuesto y métricas para impactar a un público específico de forma intencional. Ejemplo: la campaña "Compartir una Coca-Cola" reemplazó las etiquetas tradicionales por nombres propios para conectar emocionalmente con los consumidores, lo que disparó las ventas y la conversación espontánea en redes sociales.' },
+    { term: 'Campañas promo', definition: 'Campañas promocionales enfocadas en activar la venta o conversión a corto plazo mediante incentivos como descuentos, regalos, cupones o bonificaciones. A diferencia de las campañas de branding, su retorno se mide rápidamente en tráfico, ventas o registros generados. Ejemplo: el Black Friday y el Hot Sale son momentos típicos donde las marcas lanzan campañas promo masivas con descuentos agresivos para acelerar la rotación de inventario y captar consumidores nuevos.' },
+    { term: 'Canibalización de marca', definition: 'Fenómeno en el que un producto nuevo de la misma empresa compite con y reduce las ventas de otro producto existente de la misma marca. Puede ser deliberada (cuando la empresa prefiere renovar su portafolio antes que hacerlo la competencia) o no deseada (cuando dos productos internos se restan ventas sin una estrategia clara detrás). Ejemplo: el iPhone redujo drásticamente las ventas del iPod de Apple, pero la compañía asumió esa canibalización como parte natural de su evolución.' },
+    { term: 'Caso de Negocio', definition: 'Documento argumentativo que justifica la viabilidad, rentabilidad y pertinencia de una inversión o proyecto empresarial. Suele incluir diagnóstico del problema, beneficios esperados, costos, riesgos, indicadores de éxito y retorno financiero proyectado. Ejemplo: antes de invertir en una campaña de reputación, el área de comunicación presenta un caso de negocio que cuantifica cómo mejorará el índice de confianza y reducirá el riesgo de crisis futuras.' },
+    { term: 'Central de medios', definition: 'Organización o unidad encargada de planificar, negociar, comprar y gestionar espacios publicitarios en distintos medios, optimizando el impacto y la eficiencia de la inversión en comunicación. Agrupa el poder de compra de múltiples anunciantes para conseguir mejores tarifas, cobertura y condiciones. Ejemplo: agencias como GroupM, Publicis Media o Havas Media gestionan anualmente miles de millones de dólares en inversión publicitaria a nivel global.' },
+    { term: 'Círculo Dorado (Simon Sinek)', definition: 'Modelo de comunicación y liderazgo que parte del por qué (propósito), pasa por el cómo y llega al qué, proponiendo que las organizaciones más inspiradoras comunican desde adentro hacia afuera. Invierte la lógica tradicional para conectar primero con las emociones y valores del cliente, y después con los argumentos racionales. Ejemplo clásico: Apple no comunica "hacemos computadoras", sino "desafiamos el status quo" (por qué), "con diseño simple y bello" (cómo) y "de paso, hacemos grandes computadores" (qué).' },
+    { term: 'Cobranding', definition: 'Estrategia en la que dos o más marcas se asocian para lanzar un producto, servicio o campaña conjunta, compartiendo activos intangibles y ampliando su alcance. Cuando funciona bien, ambas marcas ganan visibilidad y atributos prestados mutuamente sin perder identidad propia. Ejemplos: la colaboración entre Adidas y Kanye West (Yeezy), entre LEGO y Star Wars, o entre GoPro y Red Bull, donde dos universos de marca se potencian para llegar a audiencias nuevas.' },
+    { term: 'Colusión', definition: 'Acuerdo ilícito entre competidores para fijar precios, repartirse mercados o eliminar la competencia, en perjuicio del consumidor. Está sancionada por las legislaciones antimonopolio en la mayoría de países y, cuando sale a la luz, daña gravemente la reputación de las empresas involucradas. Ejemplo: el cartel del azúcar y el del papel higiénico en varios países latinoamericanos, donde fabricantes se coordinaron en secreto para subir precios de manera simultánea.' },
+    { term: 'Commodity / Commodities', definition: 'Producto o servicio con bajo nivel de diferenciación percibida, donde la competencia se basa principalmente en el precio. La gestión de intangibles busca evitar la comoditización mediante la diferenciación de marca, servicio o experiencia. Ejemplos clásicos son el petróleo, el trigo y el cobre; pero también categorías como el azúcar de mesa, la gasolina o los servicios básicos de internet pueden comoditizarse cuando dejan de construir una propuesta de valor diferenciada.' },
+    { term: 'Compra de alto involucramiento', definition: 'Proceso de compra en el que el consumidor dedica tiempo y esfuerzo significativo debido al alto costo, riesgo o importancia simbólica del producto, lo que aumenta la relevancia de los activos intangibles como la reputación y la confianza. Ejemplo: elegir un carro, una vivienda, una universidad o un seguro médico son decisiones de alto involucramiento donde la marca, las recomendaciones y las reseñas pesan tanto o más que el precio final.' },
+    { term: 'Consideración', definition: 'Etapa del proceso de decisión en la que el consumidor evalúa una marca como una posible opción de compra. Refleja el nivel de posicionamiento y valor percibido, y aparece entre el awareness y la conversión dentro del funnel. Ejemplo: alguien que busca un portátil puede reconocer 10 marcas (awareness), pero solo considerar seriamente 3 (Apple, Dell y Lenovo) al momento de comparar y tomar la decisión final.' },
+    { term: 'Cooperativa', definition: 'Organización formada por personas que se unen voluntariamente para satisfacer necesidades económicas, sociales o culturales comunes mediante una empresa de propiedad conjunta y gestión democrática. Sus principios diferenciales (un socio, un voto; reparto equitativo de beneficios) constituyen un intangible distintivo. Ejemplo: el Grupo Mondragón en España y Colanta en Colombia son cooperativas que han logrado posicionarse como referentes en sus categorías por su modelo de propiedad compartida.' },
+    { term: 'Core de negocio', definition: 'Actividad principal o esencia estratégica alrededor de la cual gira toda la operación de una empresa. Identificarlo permite decidir qué procesos ejecutar internamente y cuáles tercerizar, y orienta las inversiones de mayor impacto. Ejemplo: el core de Ferrari son los autos deportivos de alto desempeño; todo lo demás (ropa, parques temáticos, licencias, eventos) son extensiones que refuerzan ese núcleo sin reemplazarlo.' },
+    { term: 'CPA (Cost Per Action)', definition: 'Modelo de costos publicitarios en el que el anunciante paga únicamente cuando el usuario realiza una acción específica, como completar una compra, registrarse o descargar una app. Es uno de los modelos más eficientes porque alinea directamente el gasto con el resultado obtenido. Ejemplo: una campaña de e-commerce puede establecer un CPA objetivo de $15 por venta, ajustando la inversión publicitaria y la creatividad según se alcance o no esa meta.' },
+    { term: 'CPL (Cost Per Lead)', definition: 'Indicador que mide el costo total de inversión publicitaria dividido por el número de leads (prospectos calificados) obtenidos. Es clave en industrias con ventas consultivas o ciclos largos, donde no se vende directamente en la web. Ejemplo: si una campaña B2B invierte $5.000 y consigue 100 leads, el CPL es de $50; si el equipo comercial convierte el 20% en clientes, el costo real por cliente cerrado sería de $250.' },
+    { term: 'CPM (Cost Per Mille)', definition: 'Costo que paga un anunciante por cada mil impresiones de su anuncio, sin importar si el usuario interactúa o no con él. Es la métrica clásica de campañas de awareness, donde el objetivo principal es maximizar la exposición y la visibilidad de marca. Ejemplo: una campaña en YouTube puede tener un CPM de $8, lo que significa que cada vez que el anuncio se muestra a mil personas, el anunciante paga 8 dólares al canal.' },
+    { term: 'CRM (Customer Relationship Management)', definition: 'Estrategia y conjunto de herramientas tecnológicas para gestionar las relaciones con clientes a lo largo de todo el ciclo de vida, integrando datos de ventas, marketing y servicio. Permite personalizar la comunicación, anticipar necesidades y aumentar la retención. Ejemplo: plataformas como Salesforce, HubSpot o Zoho permiten registrar cada interacción de un cliente, prever su próxima compra y disparar acciones automáticas según su comportamiento.' },
+    { term: 'CTOR (Click-To-Open Rate)', definition: 'Indicador de email marketing que mide la proporción de clics sobre los correos efectivamente abiertos, mostrando qué tan relevante fue el contenido para quienes ya mostraron interés inicial. Es más preciso que el CTR para evaluar la efectividad creativa del mensaje. Ejemplo: si 1.000 personas abren un correo y 200 hacen clic, el CTOR es del 20%; un valor saludable suele estar entre el 10% y el 15% según industria.' },
+    { term: 'Curva de Rogers', definition: 'Modelo que describe cómo se adopta una innovación en la sociedad, clasificando a los adoptadores en cinco grupos: innovadores (2,5%), adoptantes iniciales (13,5%), mayoría temprana (34%), mayoría tardía (34%) y rezagados (16%). Es útil para diseñar estrategias de lanzamiento segmentadas. Ejemplo: las criptomonedas pasaron de innovadores (desarrolladores) y adoptantes iniciales (entusiastas tech) a la mayoría temprana cuando bancos y marcas mainstream comenzaron a integrarlas.' }
+  ],
+  'D': [
+    { term: 'Dashboard (Tablero de control)', definition: 'Herramienta visual que integra indicadores clave para monitorear el desempeño organizacional, incluyendo métricas relacionadas con activos intangibles como reputación, engagement y posicionamiento. Permite tomar decisiones informadas en tiempo real al consolidar datos de distintas fuentes en una sola pantalla. Ejemplo: un dashboard de comunicación puede reunir menciones en medios, sentiment en redes sociales, share of voice y tráfico web para entregar una visión integral diaria del estado de la marca.' },
+    { term: 'Derechos registrados', definition: 'Protecciones legales otorgadas a creaciones intelectuales, marcas o inventos que impiden su uso no autorizado por terceros. Otorgan exclusividad durante un plazo determinado y pueden ser licenciados, vendidos o aportados como capital intangible en operaciones corporativas. Ejemplo: una patente farmacéutica concede alrededor de 20 años de exclusividad para explotar comercialmente un medicamento, antes de que puedan fabricarse versiones genéricas.' },
+    { term: 'Dircom (Director de Comunicación)', definition: 'Responsable estratégico de la gestión de la comunicación organizacional y de los activos intangibles, como la reputación, la marca y las relaciones con los stakeholders. En empresas modernas suele reportar directamente al CEO y forma parte del comité directivo. Ejemplo: el Dircom coordina la voz de la compañía en situaciones de crisis, campañas internas de cultura, relaciones con medios y comunicación financiera a inversionistas.' }
+  ],
+  'E': [
+    { term: 'Engagement', definition: 'Indicador cuantitativo que mide el nivel de interacción de los usuarios con el contenido de una marca en plataformas digitales. Incluye likes, comentarios, compartidos, guardados y tiempo de visualización, y refleja qué tan activa y conectada está la comunidad detrás de la marca. Ejemplo: una publicación con 1.000 likes en una cuenta de 10.000 seguidores tiene una tasa de engagement del 10%, considerada alta en la mayoría de industrias.' },
+    { term: 'E-reputación', definition: 'Percepción colectiva que se construye sobre una marca, organización o persona en el entorno digital, a partir de menciones, reseñas, redes sociales, foros, motores de búsqueda y medios online. A diferencia de la reputación tradicional, se forma y se propaga con gran velocidad, lo que aumenta su impacto. Ejemplo: una reseña viral negativa en redes puede dañar la e-reputación de un restaurante en pocas horas, mientras que una buena gestión de comentarios y respuestas puede convertirla en oportunidad de marca.' },
+    { term: 'Estado contable', definition: 'Informe financiero que presenta la situación económica de la organización. Incluye documentos como el balance general (activos, pasivos y patrimonio en un momento dado), el estado de resultados (ingresos y gastos de un periodo) y el flujo de efectivo. Son de consulta obligatoria para inversionistas, auditores y reguladores. Ejemplo: las empresas cotizadas en bolsa publican estados contables trimestrales que pueden impactar directamente el precio de su acción.' },
+    { term: 'Estrategia', definition: 'Plan de acción de largo plazo que define cómo una organización alcanzará sus objetivos, diferenciándose de la competencia y gestionando sus recursos. Implica decisiones conscientes sobre qué hacer y, sobre todo, qué renunciar a hacer. Ejemplo: IKEA eligió una estrategia de productos funcionales a precios bajos mediante empaque plano y autoensamblaje, renunciando al servicio tradicional de entrega y montaje para sostener su ventaja en costos.' }
+  ],
+  'F': [
+    { term: 'Fee', definition: 'Monto fijo o recurrente que un cliente paga a un proveedor por sus servicios profesionales, habitualmente bajo un esquema contractual de mediano o largo plazo. Es el modelo típico de agencias de publicidad, consultoras y firmas de comunicación, y aporta previsibilidad de ingresos. Ejemplo: una empresa puede pagar un fee mensual de $10.000 a su agencia creativa para garantizar dedicación continua del equipo, independientemente del volumen de proyectos ejecutados ese mes.' },
+    { term: 'Fortaleza de marca', definition: 'Capacidad de una marca para mantenerse relevante, diferenciada y preferida por su público frente a la competencia, incluso en condiciones adversas. Se refleja en lealtad, resiliencia ante crisis, recomendación orgánica y disposición del consumidor a pagar un precio premium. Ejemplo: marcas como Nike o Samsung han mantenido su liderazgo a pesar de múltiples crisis reputacionales, gracias a la fortaleza construida durante décadas de consistencia y presencia.' },
+    { term: 'Funnel de conversión', definition: 'Modelo que representa las etapas que atraviesa un usuario desde el primer contacto con la marca hasta la acción deseada, como la compra o la fidelización. Las etapas clásicas son awareness, consideración, decisión y retención. Ejemplo: en un e-commerce, de cada 100 visitas a un sitio quizá 20 vean un producto, 5 lo añadan al carrito y solo 2 completen la compra; esa reducción progresiva es el funnel de conversión.' }
+  ],
+  'H': [
+    { term: 'Horas hombre', definition: 'Unidad de medida del trabajo humano que representa el esfuerzo de una persona durante una hora. Se usa para estimar costos, tiempos de producción y dimensionamiento de proyectos, y es fundamental para elaborar presupuestos de consultoría o servicios profesionales. Ejemplo: si una campaña requiere 200 horas hombre de diseño gráfico y la tarifa es de $50 por hora, el costo estimado de esa partida es de $10.000.' }
+  ],
+  'I': [
+    { term: 'Indicadores de gestión', definition: 'Métricas utilizadas para evaluar el desempeño organizacional y el cumplimiento de objetivos estratégicos. Pueden ser financieros, operativos, comerciales o de intangibles, y deben ser medibles, accionables y relevantes para la toma de decisiones. Ejemplos: rotación de personal, NPS (Net Promoter Score), tasa de conversión o índice de reputación reflejan la salud de distintas áreas de la empresa.' },
+    { term: 'Intangible', definition: 'Activo no físico que genera valor para la organización, como la marca, la reputación, el conocimiento, la cultura organizacional y las relaciones con stakeholders. Aunque no aparecen fácilmente en el balance tradicional, pueden representar la mayor parte del valor de mercado de una empresa. Ejemplo: se estima que más del 80% del valor de empresas como Coca-Cola, Apple o Microsoft corresponde a activos intangibles y no a bienes físicos.' },
+    { term: 'Investigación de mercados', definition: 'Proceso sistemático de recopilación y análisis de datos sobre consumidores, competidores y entornos, para tomar decisiones estratégicas informadas. Puede ser cuantitativa (encuestas, paneles, analítica) o cualitativa (focus groups, entrevistas en profundidad, etnografías). Ejemplo: antes de lanzar una nueva bebida, una empresa realiza pruebas de sabor con cientos de consumidores y focus groups para validar empaque, nombre y nivel de precio.' }
+  ],
+  'K': [
+    { term: 'Kaizen (mejora continua)', definition: 'Filosofía de gestión basada en la mejora constante mediante pequeños cambios progresivos, que fortalece capacidades organizacionales e intangibles como el know-how. Surgió en Japón y es uno de los pilares del sistema de producción Toyota. Ejemplo: reducir un minuto el tiempo de una operación repetitiva puede parecer insignificante, pero aplicado cientos de veces al día genera ahorros y mejoras acumuladas de gran impacto en la eficiencia total.' },
+    { term: 'Know-how', definition: 'Conocimiento técnico y práctico acumulado por una organización que constituye una fuente de ventaja competitiva. No se encuentra en los manuales, sino en la experiencia tácita de las personas y en los procesos cotidianos de la empresa. Ejemplo: la fórmula de Coca-Cola está protegida legalmente, pero el know-how para operar su red global de embotelladoras, coordinar distribución y ejecutar marketing local es aún más difícil de replicar para un competidor.' },
+    { term: 'KPI (Key Performance Indicator)', definition: 'Indicador clave utilizado para medir el desempeño en relación con objetivos estratégicos, incluyendo aquellos vinculados a la gestión de intangibles. A diferencia de las métricas generales, los KPI se eligen porque son críticos para el éxito del negocio y deben estar conectados con la estrategia. Ejemplos: CAC (costo de adquisición de cliente), tasa de retención, tiempo de resolución de quejas o índice de satisfacción de empleados.' }
+  ],
+  'L': [
+    { term: 'Last clic / first clic', definition: 'Modelos de atribución que asignan el crédito total de una conversión al último o al primer punto de contacto del usuario con la marca, respectivamente. Cada uno entrega una visión parcial del recorrido del cliente y suelen usarse como punto de partida antes de migrar a modelos más sofisticados. Ejemplo: si una persona descubre una marca en Instagram, luego ve un anuncio en Google y finalmente compra desde un email, el modelo first clic daría todo el crédito a Instagram y el last clic al email.' },
+    { term: 'LCV / LTV (Lifetime Customer Value)', definition: 'Valor total que un cliente genera durante toda su relación con la empresa. Es un indicador clave del valor económico de las relaciones y la fidelización, y se calcula multiplicando ticket promedio por frecuencia de compra y por la duración estimada del vínculo. Ejemplo: si un cliente de Netflix paga $15 al mes durante cuatro años en promedio, su LTV es de $720, cifra que justifica invertir fuertemente en adquirirlo y retenerlo.' },
+    { term: 'Línea de producción', definition: 'Conjunto organizado de procesos, máquinas y personas orientados a fabricar un producto de manera secuencial y eficiente. La popularizó Henry Ford en 1913 al fabricar el Modelo T, reduciendo el tiempo de ensamblaje de 12 horas a alrededor de 90 minutos. Hoy el concepto se extiende también a la producción de contenido, software y servicios estandarizados en múltiples industrias.' }
+  ],
+  'M': [
+    { term: 'Marca', definition: 'Signo distintivo que identifica los productos o servicios de una empresa y los diferencia de la competencia, generando valor emocional y racional en el consumidor. Va mucho más allá del logo: incluye nombre, tono, experiencia, asociaciones y promesa. Ejemplo: cuando alguien dice "es un iPhone", comunica mucho más que un teléfono; transmite estatus, diseño, ecosistema y pertenencia a una comunidad de usuarios con valores similares.' },
+    { term: 'Marca Registrada', definition: 'Signo distintivo legalmente protegido que identifica y diferencia productos o servicios. Es un activo intangible formalmente reconocido; se representa con los símbolos ® (registrada) o ™ (en trámite) y otorga exclusividad de uso en las categorías específicas en las que fue inscrita. Ejemplo: el color rojo específico de Coca-Cola, el sonido de encendido de Intel o la silueta contorneada de la botella de Coca-Cola son marcas registradas.' },
+    { term: 'Marcom (Marketing Communications)', definition: 'Conjunto de acciones y estrategias de comunicación utilizadas para posicionar la marca y construir relaciones con los públicos. Integra publicidad, relaciones públicas, marketing digital, eventos y contenido en una narrativa coherente y alineada. Ejemplo: una campaña de marcom puede combinar un spot de televisión, activaciones con influencers, una experiencia en punto de venta y piezas de email marketing compartiendo un mismo mensaje central.' },
+    { term: 'Matriz', definition: 'Herramienta de análisis estratégico que organiza variables en filas y columnas para evaluar situaciones, comparar opciones o tomar decisiones. Ejemplos clásicos: la matriz DOFA (Debilidades, Oportunidades, Fortalezas, Amenazas), la matriz BCG (crecimiento vs participación de mercado) y la matriz de Ansoff (productos y mercados nuevos o existentes) para decidir estrategias de crecimiento.' },
+    { term: 'Mayorista', definition: 'Intermediario comercial que compra grandes volúmenes de productos al fabricante y los revende a minoristas u otras empresas. Su ventaja está en el descuento por volumen, la capacidad logística de almacenamiento y la cobertura geográfica. Ejemplo: una distribuidora de alimentos compra al fabricante y luego abastece a cientos de tiendas de barrio, supermercados pequeños y restaurantes en una misma región.' },
+    { term: 'Mercado masivo', definition: 'Estrategia que dirige un producto o mensaje a la mayor cantidad posible de consumidores, sin segmentación específica. Busca economías de escala y máxima cobertura, al costo de perder personalización y cercanía. Ejemplo: productos como el arroz, el papel higiénico o el detergente básico suelen abordarse con estrategias de mercado masivo, apuntando prácticamente a cualquier hogar sin distinciones de edad o nivel socioeconómico.' },
+    { term: 'Mercado precoz', definition: 'Segmento de consumidores que adopta innovaciones en etapas muy tempranas, antes de que se generalicen. Suele estar dispuesto a pagar más y tolerar imperfecciones a cambio de ser pionero y participar en la evolución del producto. Ejemplo: quienes compraron un Tesla en 2012, cuando la marca aún no era rentable y la red de cargadores era limitada, pertenecían claramente al mercado precoz de los vehículos eléctricos.' },
+    { term: 'Mercado tardío', definition: 'Segmento de consumidores que adopta productos o innovaciones cuando ya están ampliamente establecidos en el mercado. Busca seguridad, precios más bajos y referencias comprobadas antes de comprar, y rara vez asume riesgos tecnológicos. Ejemplo: quienes compraron su primer smartphone después de 2018, o quienes aprendieron a hacer compras online solo durante la pandemia, pertenecen a este segmento más conservador.' },
+    { term: 'Minorista', definition: 'Comerciante que vende productos directamente al consumidor final en pequeñas cantidades. Puede operar en formato físico, digital u omnicanal, y suele ser el último eslabón de la cadena de distribución antes de llegar al hogar del cliente. Ejemplos: supermercados como Éxito o Walmart, tiendas de conveniencia, farmacias, boutiques y marketplaces como Amazon o Mercado Libre en su rol de venta al consumidor final.' },
+    { term: 'Modelo de atribución', definition: 'Marco metodológico que asigna valor a cada punto de contacto del recorrido del cliente para entender qué canales y mensajes contribuyen más a la conversión final. Los modelos pueden ser de último clic, primer clic, lineal, decay temporal o basados en datos mediante algoritmos. Ejemplo: el modelo lineal reparte el crédito por igual entre todos los toques, mientras que el algorítmico de Google Analytics 4 usa machine learning para asignar peso según patrones reales.' }
+  ],
+  'O': [
+    { term: 'OOH (Out of Home)', definition: 'Publicidad exterior ubicada en espacios públicos, como vallas, paraderos, mobiliario urbano y pantallas digitales, que contribuye al posicionamiento de marca. Su gran ventaja es la presencia constante y que no puede ser "saltada" por el espectador como ocurre en medios digitales. Ejemplo: las pantallas LED de Times Square, los anuncios en estaciones de transporte público y las vallas en aeropuertos son formatos OOH de alto impacto visual.' },
+    { term: 'OOO', definition: 'Sigla que generalmente indica un elemento pendiente, variable adicional o categoría abierta dentro de un sistema de clasificación. En el entorno corporativo también suele usarse como "Out of Office" para señalar una ausencia laboral temporal, normalmente a través de respuestas automáticas de correo que indican fechas de retorno y contactos alternativos durante ese periodo.' },
+    { term: 'Open Rate', definition: 'Porcentaje de destinatarios que abren un correo electrónico respecto al total de envíos efectivos. Es uno de los indicadores básicos del email marketing y refleja la efectividad del asunto, el remitente y el momento de envío de la pieza. Ejemplo: si se envían 10.000 correos y 2.500 son abiertos, el open rate es del 25%; las tasas promedio suelen estar entre el 15% y el 25% según industria, tipo de audiencia y calidad de la base de datos.' }
+  ],
+  'P': [
+    { term: 'Packaging', definition: 'Diseño y producción del empaque de un producto; cumple funciones de protección, identificación, comunicación y experiencia de marca. Es un punto crítico de contacto porque muchas decisiones de compra se toman frente al anaquel en pocos segundos. Ejemplo: la botella contorneada de Coca-Cola, las cajas blancas minimalistas de Apple o los empaques sostenibles de Lush son casos donde el packaging construye marca y diferenciación real en el punto de venta.' },
+    { term: 'Patrocinio', definition: 'Vínculo comercial mediante el cual una marca aporta recursos económicos, productos o servicios a un evento, persona u organización a cambio de visibilidad y asociación con sus valores. Es una herramienta clave para construir intangibles como reputación y afinidad emocional. Ejemplo: Visa patrocina los Juegos Olímpicos y la FIFA, asociando su marca con valores como excelencia, esfuerzo y globalidad ante miles de millones de personas en todo el mundo.' },
+    { term: 'Pensamiento racional', definition: 'Proceso de toma de decisiones basado en datos, lógica y análisis objetivo, en contraposición a decisiones impulsivas o emocionales. En marketing, los consumidores suelen combinar ambos: compran por emoción y justifican con razón. Ejemplo: alguien elige un carro por el diseño y la sensación al conducirlo (emocional), pero defiende la decisión ante su familia con datos de consumo de combustible, valor de reventa y cobertura de garantía (racional).' },
+    { term: 'Plataforma', definition: 'Infraestructura tecnológica o de negocio que facilita la interacción entre múltiples actores, como usuarios, proveedores, desarrolladores o clientes, generando valor a partir de las conexiones que habilita. Su fortaleza radica en los efectos de red: más usuarios atraen a más usuarios. Ejemplo: Airbnb, Uber, Amazon y App Store son plataformas que conectan oferta y demanda sin producir directamente la mayoría de bienes o servicios que se intercambian en ellas.' },
+    { term: 'Plaza', definition: 'Una de las 4P del marketing; hace referencia a los canales de distribución y los puntos de venta a través de los cuales el producto llega al consumidor. Incluye decisiones sobre cobertura geográfica, tipo de canal (propio, retail, online) y logística. Ejemplo: una marca puede optar por una distribución selectiva solo en tiendas premium para reforzar su imagen exclusiva, o por una distribución intensiva en cualquier punto de venta disponible para maximizar el alcance.' },
+    { term: 'Precio', definition: 'Valor monetario asignado a un producto o servicio; refleja costos, percepción de valor, competencia y estrategia de posicionamiento. Es la única de las 4P que genera ingresos directamente, mientras que las demás generan costos. Ejemplo: un mismo café puede costar $2 en una tienda de conveniencia y $6 en Starbucks; la diferencia no está en el grano, sino en la experiencia y la marca que ese precio comunica y sostiene.' },
+    { term: 'Precio de introducción', definition: 'Estrategia de fijación de precios en la que se lanza un producto a un precio bajo para capturar cuota de mercado rápidamente. Una vez consolidada la base de clientes y validada la propuesta, el precio suele ajustarse al alza. Ejemplo: servicios de streaming como Disney+ y HBO Max lanzaron con precios promocionales durante sus primeros meses para acelerar la adopción frente a competidores ya establecidos como Netflix.' },
+    { term: 'Precio fijo', definition: 'Modalidad en la que el precio de un producto no varía según el cliente o las circunstancias, siendo igual para todos los compradores. Ofrece previsibilidad y sensación de equidad, aunque limita la capacidad de capturar valor diferencial según disposición a pagar. Ejemplo: el precio de una Coca-Cola de lata en un supermercado es un precio fijo, mientras que el precio de un vuelo puede cambiar varias veces al día según demanda, fecha y canal de compra.' },
+    { term: 'Precio mínimo y máximo', definition: 'Límites de precio establecidos por regulación, acuerdos o estrategia comercial; el precio mínimo evita la competencia desleal y el máximo protege al consumidor. Ejemplo: en sectores regulados como medicamentos, gasolina o transporte público, los gobiernos suelen fijar precios máximos; por otro lado, algunas marcas establecen precios mínimos de reventa para proteger el posicionamiento premium de su producto en los distintos canales.' },
+    { term: 'Programa', definition: 'Conjunto estructurado y planificado de actividades, iniciativas o productos vinculados por un objetivo común y sostenidos en el tiempo. A diferencia de una campaña puntual, un programa tiene continuidad y suele integrar varios proyectos bajo una misma sombrilla. Ejemplo: un programa de fidelización como LATAM Pass o Bancolombia Plus articula múltiples acciones (acumulación de puntos, beneficios, comunicaciones, alianzas) bajo una misma promesa de valor.' },
+    { term: 'Propiedad Intelectual', definition: 'Conjunto de derechos legales que protegen creaciones intangibles como marcas, patentes, diseños industriales y derechos de autor. Es un activo negociable que puede licenciarse, venderse o aportarse a alianzas estratégicas. Ejemplo: Disney sostiene buena parte de sus ingresos en la propiedad intelectual de personajes como Mickey Mouse, los Avengers o Star Wars, licenciados para juguetes, parques temáticos, ropa y videojuegos.' },
+    { term: 'Propósito', definition: 'Razón de ser profunda de una organización más allá del lucro; orienta su cultura, comunicación y estrategia hacia un impacto significativo en el mundo. Atrae talento, fideliza clientes y guía decisiones en momentos de incertidumbre. Ejemplo: el propósito de Patagonia es "usar los negocios para proteger el planeta", lo que ha llevado a decisiones radicales como donar el 100% de sus utilidades a causas ambientales.' },
+    { term: 'Prosumidor', definition: 'Consumidor que también produce contenido, opiniones o productos relacionados con la marca, difuminando la frontera entre quien crea y quien consume. Las redes sociales y las comunidades digitales potenciaron enormemente este rol activo del público. Ejemplo: los usuarios de YouTube que reseñan productos, los fans que crean contenido sobre marcas que aman o los clientes que comparten recetas con un ingrediente determinado son prosumidores que amplifican el alcance de la marca.' }
+  ],
+  'R': [
+    { term: 'Reputación', definition: 'Percepción colectiva que los stakeholders tienen sobre una organización basada en su comportamiento, desempeño y comunicación. Es uno de los activos intangibles más valiosos porque se construye durante años pero puede destruirse en días. Ejemplo: el derrame de petróleo de BP en el Golfo de México en 2010 le costó a la empresa más de 60 mil millones de dólares en pérdidas directas y un daño reputacional que tardó más de una década en repararse parcialmente.' },
+    { term: 'RFM (Recency, Frequency, Monetary)', definition: 'Modelo de segmentación de clientes basado en tres variables: cuán reciente fue su última compra (Recency), con qué frecuencia compra (Frequency) y cuánto dinero gasta (Monetary). Permite identificar a los clientes más valiosos y diseñar acciones diferenciadas para cada grupo. Ejemplo: un cliente con compras recientes, alta frecuencia y alto ticket pertenece al segmento "VIP" y merece campañas exclusivas, mientras que uno que no compra hace tiempo entra en una campaña de reactivación.' },
+    { term: 'ROAS (Return on Ad Spend)', definition: 'Indicador que mide los ingresos generados por cada unidad monetaria invertida en publicidad. Se calcula dividiendo los ingresos atribuibles a la campaña entre la inversión publicitaria realizada. Ejemplo: si una campaña digital cuesta $10.000 y genera $40.000 en ventas, el ROAS es de 4 (o 400%); esto se interpreta como que por cada dólar invertido en publicidad se recuperan cuatro dólares en ingresos brutos.' },
+    { term: 'ROI (Return on Investment)', definition: 'Indicador financiero que mide la rentabilidad de una inversión comparando la ganancia obtenida con el costo invertido. Se expresa en porcentaje y permite comparar la eficiencia de distintos proyectos o canales entre sí. Ejemplo: si se invierten $100.000 en una campaña y se obtienen $130.000 de utilidad neta, el ROI es del 30%; en la gestión de intangibles también se calcula sobre activos como reputación, cultura o employer branding.' },
+    { term: 'RSC (Responsabilidad Social Corporativa)', definition: 'Compromiso voluntario de las empresas para integrar consideraciones sociales, ambientales y éticas en sus operaciones y relaciones con stakeholders, más allá de las obligaciones legales. Es un activo intangible estratégico que impacta reputación, atracción de talento y preferencia del consumidor. Ejemplo: programas de educación para comunidades vulnerables, reducción de huella de carbono o cadenas de suministro éticas son iniciativas típicas de RSC con impacto medible.' }
+  ],
+  'S': [
+    { term: 'Share (participación)', definition: 'Porcentaje que representa la participación de una marca en un mercado, audiencia o conversación determinada. Es una de las métricas más comparadas entre competidores y refleja la posición relativa de la marca dentro de su categoría. Ejemplo: si en Colombia se venden 10 millones de cervezas al año y una marca específica vende 6 millones, su market share es del 60%, lo que la ubica claramente como líder de la categoría.' },
+    { term: 'Share of Investment', definition: 'Proporción del presupuesto total de inversión publicitaria o de marketing que una marca destina frente al total invertido por el mercado o categoría. Se usa para evaluar el peso inversor relativo frente a competidores y anticipar movimientos estratégicos. Ejemplo: si en la categoría de bebidas se invierten $100 millones en un año y Coca-Cola destina $40 millones, su share of investment es del 40% del total del sector.' },
+    { term: 'Share of Voice', definition: 'Porcentaje de presencia comunicacional de una marca frente a sus competidores en medios o canales determinados. A diferencia del share of investment (que mide dinero), el SOV mide visibilidad real: menciones, impactos o publicaciones efectivas captadas por el público. Ejemplo: durante un Mundial de fútbol, una marca patrocinadora puede concentrar el 25% del share of voice en la conversación de redes sociales relacionada con el torneo.' },
+    { term: 'Showrooming', definition: 'Comportamiento del consumidor que examina un producto físicamente en una tienda, pero lo compra en línea, generalmente a menor precio. Es un reto para el retail tradicional, que asume los costos de exhibición y asesoría sin capturar finalmente la venta. Ejemplo: alguien va a una tienda especializada a probar unos audífonos, conversa con el vendedor sobre especificaciones, y al final los compra en Amazon con descuento y envío a domicilio.' },
+    { term: 'Sub marca', definition: 'Marca secundaria que se desprende de una marca principal para dirigirse a un segmento específico, manteniendo cierta asociación con la marca madre. Permite atender nuevos públicos sin diluir la marca principal o comprometer su posicionamiento original. Ejemplos: Toyota y Lexus, Gap y Old Navy, Zara y Zara Home, o Nike y Jordan son casos donde la sub marca gana identidad propia apoyada en el respaldo y la credibilidad de la matriz.' }
+  ],
+  'T': [
+    { term: 'Tasa de rebote', definition: 'Porcentaje de usuarios que abandonan un sitio web sin interactuar con él, indicador de la efectividad de la experiencia digital y el interés generado por el contenido. Una tasa alta suele indicar contenido irrelevante, carga lenta o mala experiencia de usuario. Ejemplo: un blog con tasa de rebote del 80% significa que 8 de cada 10 visitantes se van tras ver una sola página; alarmante en un e-commerce, pero aceptable en medios informativos.' },
+    { term: 'Top of Heart', definition: 'Marca que ocupa el primer lugar en la preferencia emocional del consumidor, reflejando una fuerte conexión afectiva y sentido de pertenencia. No siempre coincide con la marca más comprada, pero sí con la más amada y defendida por sus seguidores. Ejemplo: alguien puede comprar habitualmente una marca económica de ropa deportiva por precio, pero tener a Nike como su top of heart por el vínculo emocional con sus narrativas y atletas.' },
+    { term: 'Top of Mind', definition: 'Primera marca que un consumidor recuerda espontáneamente en una categoría, indicador clave del posicionamiento mental y del liderazgo percibido. Es un objetivo valioso porque implica estar presente en el momento crítico de consideración y decisión. Ejemplo: al preguntar "dime una marca de gaseosas", si la mayoría de personas responde Coca-Cola sin pensarlo demasiado, esa marca es claramente top of mind en su categoría.' }
+  ],
+  'U': [
+    { term: 'USP (Unique Selling Proposition)', definition: 'Propuesta única de venta; atributo diferenciador específico de un producto o servicio que lo hace superior o preferible frente a sus competidores. Para ser efectiva debe ser relevante para el cliente, creíble y difícil de imitar. Ejemplo clásico: la promesa de FedEx "cuando absolutamente tiene que llegar mañana" posicionó a la marca como sinónimo de entrega urgente garantizada, un atributo que sus competidores no lograron disputar durante décadas.' }
+  ],
+  'V': [
+    { term: 'Ventaja competitiva', definition: 'Capacidad distintiva que permite a una organización diferenciarse y generar mayor valor que sus competidores, frecuentemente basada en activos intangibles. Para ser sostenible debe ser valiosa, rara, difícil de imitar y organizacionalmente aprovechada (modelo VRIO). Ejemplo: la red logística de Amazon, el diseño industrial de Apple y la cultura de servicio de Disney son ventajas competitivas sostenidas durante décadas que los competidores no han logrado replicar con éxito.' }
+  ],
+  'W': [
+    { term: 'Webrooming', definition: 'Comportamiento del consumidor que investiga un producto en línea antes de comprarlo físicamente en una tienda. Es el opuesto del showrooming y muestra cómo lo digital influye incluso en la venta presencial. Ejemplo: antes de comprar un electrodoméstico costoso, la mayoría de consumidores revisa reseñas, compara precios en varios sitios y ve videos en YouTube, para luego acudir a la tienda física y cerrar la compra con mayor confianza.' }
+  ]
+};
+
+/* =========================================================
+   Layout del teclado QWERTY en español
+   ========================================================= */
+const keyboardLayout = [
+  ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
+  ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', 'Ñ'],
+  ['Z', 'X', 'C', 'V', 'B', 'N', 'M']
+];
+
+/* =========================================================
+   Construcción del teclado
+   ========================================================= */
+const keyboardEl = document.getElementById('keyboard');
+
+keyboardLayout.forEach((row, rowIndex) => {
+  const rowEl = document.createElement('div');
+  rowEl.className = `keyboard-row row-${rowIndex + 1}`;
+
+  row.forEach(letter => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'key';
+    btn.textContent = letter;
+    btn.dataset.letter = letter;
+    btn.setAttribute('aria-label', `Letra ${letter}`);
+
+    // Marcamos las teclas que SÍ tienen términos
+    if (glossary[letter] && glossary[letter].length > 0) {
+      btn.classList.add('has-terms');
+    }
+
+    btn.addEventListener('click', () => handleKeyClick(letter, btn));
+
+    rowEl.appendChild(btn);
+  });
+
+  keyboardEl.appendChild(rowEl);
+});
+
+/* =========================================================
+   Interacción: clic en tecla
+   ========================================================= */
+const resultsEl = document.getElementById('results');
+const resultsHeader = document.getElementById('resultsHeader');
+const resultsLetterEl = document.getElementById('resultsLetter');
+const resultsMetaEl = document.getElementById('resultsMeta');
+const resultsBodyEl = document.getElementById('resultsBody');
+
+function handleKeyClick(letter, btnEl) {
+  // Efecto visual de "presionado"
+  btnEl.classList.add('pressed');
+  setTimeout(() => btnEl.classList.remove('pressed'), 140);
+
+  // Marcamos la tecla seleccionada
+  document.querySelectorAll('.key.selected').forEach(k => k.classList.remove('selected'));
+  btnEl.classList.add('selected');
+
+  // Renderizamos los resultados
+  renderResults(letter);
+
+  // Scroll suave hacia el panel de resultados
+  // Pequeño delay para que el contenido ya esté pintado
+  setTimeout(() => {
+    resultsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 60);
+}
+
+/* =========================================================
+   Renderizado del panel de resultados
+   ========================================================= */
+function renderResults(letter) {
+  const terms = glossary[letter];
+
+  // Encabezado
+  resultsLetterEl.textContent = letter;
+
+  if (terms && terms.length > 0) {
+    resultsMetaEl.innerHTML = `<strong>${terms.length}</strong> término${terms.length === 1 ? '' : 's'} que inicia${terms.length === 1 ? '' : 'n'} con esta letra`;
+  } else {
+    resultsMetaEl.innerHTML = `<strong>0</strong> términos disponibles`;
+  }
+
+  // Mostramos el encabezado con animación
+  resultsHeader.classList.remove('visible');
+  // forzamos reflow para reiniciar la animación
+  void resultsHeader.offsetWidth;
+  resultsHeader.classList.add('visible');
+
+  // Cuerpo
+  resultsBodyEl.innerHTML = '';
+
+  if (!terms || terms.length === 0) {
+    const msg = document.createElement('div');
+    msg.className = 'no-terms';
+    msg.textContent = `No hay términos para la letra ${letter}`;
+    resultsBodyEl.appendChild(msg);
+    return;
+  }
+
+  const list = document.createElement('div');
+  list.className = 'term-list';
+
+  terms.forEach((item, idx) => {
+    const card = document.createElement('article');
+    card.className = 'term-card';
+    card.style.animationDelay = `${idx * 60}ms`;
+
+    // Cabecera clickeable
+    const header = document.createElement('div');
+    header.className = 'term-header';
+    header.setAttribute('role', 'button');
+    header.setAttribute('tabindex', '0');
+    header.setAttribute('aria-expanded', 'false');
+
+    const name = document.createElement('span');
+    name.className = 'term-name';
+    name.textContent = item.term;
+
+    const toggle = document.createElement('span');
+    toggle.className = 'term-toggle';
+    toggle.setAttribute('aria-hidden', 'true');
+    toggle.textContent = '+';
+
+    header.appendChild(name);
+    header.appendChild(toggle);
+
+    // Cuerpo de la tarjeta (definición)
+    const body = document.createElement('div');
+    body.className = 'term-body';
+
+    const bodyInner = document.createElement('div');
+    bodyInner.className = 'term-body-inner';
+    bodyInner.textContent = item.definition;
+    body.appendChild(bodyInner);
+
+    // Evento: expandir/colapsar
+    const toggleCard = () => {
+      const isOpen = card.classList.toggle('open');
+      header.setAttribute('aria-expanded', String(isOpen));
+      if (isOpen) {
+        body.style.maxHeight = body.scrollHeight + 'px';
+      } else {
+        body.style.maxHeight = '0px';
+      }
+    };
+
+    header.addEventListener('click', toggleCard);
+    header.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        toggleCard();
+      }
+    });
+
+    card.appendChild(header);
+    card.appendChild(body);
+    list.appendChild(card);
+  });
+
+  resultsBodyEl.appendChild(list);
+}
+
+/* =========================================================
+   Accesibilidad: navegación con teclado físico
+   Al presionar una letra en el teclado físico, se selecciona
+   la tecla correspondiente del glosario.
+   ========================================================= */
+document.addEventListener('keydown', (e) => {
+  // Ignoramos si el usuario está escribiendo en un input
+  if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+
+  const key = e.key.toUpperCase();
+  // Solo letras del alfabeto (incluida Ñ)
+  if (/^[A-ZÑ]$/.test(key)) {
+    const btn = keyboardEl.querySelector(`.key[data-letter="${key}"]`);
+    if (btn) {
+      handleKeyClick(key, btn);
+    }
+  }
+});
+</script>
+</body>
+</html>
